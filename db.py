@@ -52,6 +52,19 @@ def init_db():
                 )
             """)
             cur.execute("""
+                CREATE TABLE IF NOT EXISTS recommendation_logs (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    title VARCHAR(300) NOT NULL,
+                    author VARCHAR(200),
+                    isbn VARCHAR(20),
+                    cover VARCHAR(500),
+                    link VARCHAR(500),
+                    summary TEXT,
+                    source VARCHAR(20) DEFAULT 'scheduler',
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                )
+            """)
+            cur.execute("""
                 CREATE TABLE IF NOT EXISTS ai_cache (
                     id INT AUTO_INCREMENT PRIMARY KEY,
                     title VARCHAR(300) NOT NULL,

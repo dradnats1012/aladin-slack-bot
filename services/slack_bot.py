@@ -33,6 +33,31 @@ def _pick_random_book():
     return random.choice(books)
 
 
+def _save_recommendation_log(book, summary, source='scheduler'):
+    """추천 기록을 DB에 저장"""
+    db = get_db()
+    try:
+        with db.cursor() as cur:
+            cur.execute(
+                "INSERT INTO recommendation_logs (title, author, isbn, cover, link, summary, source) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s)",
+                (
+                    book.get('title', ''),
+                    book.get('author', ''),
+                    book.get('isbn13', ''),
+                    book.get('cover', ''),
+                    book.get('link', ''),
+                    summary,
+                    source,
+                ),
+            )
+        db.commit()
+    except Exception as e:
+        print(f'[SlackBot] 추천 기록 저장 오류: {e}')
+    finally:
+        db.close()
+
+
 def _send_recommendation(channel):
     """도서 추천 메시지를 지정 채널에 전송"""
     book = _pick_random_book()
@@ -53,6 +78,7 @@ def _send_recommendation(channel):
         text=f'오늘의 추천 도서: {title}',
         blocks=blocks,
     )
+    _save_recommendation_log(book, summary, source='scheduler')
     print(f'[SlackBot] 추천 도서 전송 완료: {title}')
 
 
@@ -90,10 +116,78 @@ def handle_slash_command(channel_id, response_url):
             'text': f'오늘의 추천 도서: {title}',
             'blocks': blocks,
         })
+        _save_recommendation_log(book, summary, source='slash_command')
         print(f'[SlackBot] 슬래시 커맨드 추천 완료: {title}')
 
     except Exception as e:
         print(f'[SlackBot] 슬래시 커맨드 오류: {e}')
+        traceback.print_exc()
+        req.post(response_url, json={
+            'response_type': 'ephemeral',
+            'text': f'오류가 발생했습니다: {e}',
+        })
+
+
+def handle_history_command(response_url, count=10):
+    """추천 기록 조회 슬래시 커맨드 백그라운드 처리"""
+    try:
+        db = get_db()
+        try:
+            with db.cursor() as cur:
+                cur.execute(
+                    "SELECT title, author, link, source, created_at "
+                    "FROM recommendation_logs ORDER BY created_at DESC LIMIT %s",
+                    (count,),
+                )
+                logs = cur.fetchall()
+        finally:
+            db.close()
+
+        if not logs:
+            req.post(response_url, json={
+                'response_type': 'ephemeral',
+                'text': '아직 추천 기록이 없습니다.',
+            })
+            return
+
+        blocks = [
+            {
+                "type": "header",
+                "text": {
+                    "type": "plain_text",
+                    "text": f"📖 최근 추천 기록 ({len(logs)}건)",
+                    "emoji": True,
+                },
+            },
+            {"type": "divider"},
+        ]
+
+        for i, log in enumerate(logs, 1):
+            date_str = log['created_at'].strftime('%Y-%m-%d %H:%M')
+            source_label = '자동' if log['source'] == 'scheduler' else '수동'
+            link = log.get('link', '')
+            title = log.get('title', '제목 없음')
+            title_text = f"<{link}|{title}>" if link else title
+
+            blocks.append({
+                "type": "section",
+                "text": {
+                    "type": "mrkdwn",
+                    "text": f"*{i}.* {title_text}\n✍️ {log.get('author', '저자 미상')} | 📅 {date_str} | 🏷️ {source_label}",
+                },
+            })
+
+        blocks.append({"type": "divider"})
+
+        req.post(response_url, json={
+            'response_type': 'ephemeral',
+            'text': f'최근 추천 기록 {len(logs)}건',
+            'blocks': blocks,
+        })
+        print(f'[SlackBot] 추천 기록 조회 완료: {len(logs)}건')
+
+    except Exception as e:
+        print(f'[SlackBot] 추천 기록 조회 오류: {e}')
         traceback.print_exc()
         req.post(response_url, json={
             'response_type': 'ephemeral',

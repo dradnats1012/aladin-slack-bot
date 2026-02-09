@@ -34,6 +34,24 @@ def slack_recommend():
 
     return jsonify({'response_type': 'ephemeral', 'text': '📚 도서 추천을 준비 중입니다...'})
 
+
+@app.route('/slack/history', methods=['POST'])
+def slack_history():
+    from services.slack_bot import handle_history_command
+
+    response_url = request.form.get('response_url')
+    text = request.form.get('text', '').strip()
+    count = int(text) if text.isdigit() else 10
+
+    thread = threading.Thread(
+        target=handle_history_command,
+        args=(response_url, count),
+    )
+    thread.start()
+
+    return jsonify({'response_type': 'ephemeral', 'text': '📖 추천 기록을 조회 중입니다...'})
+
+
 if __name__ == '__main__':
     # APScheduler: reloader 중복 실행 방지
     if os.environ.get('WERKZEUG_RUN_MAIN') == 'true' or not app.debug:
