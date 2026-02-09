@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title if book else '도서 상세' }} - 알라딘 도서{% endblock %}
+
+{% block content %}
+{% if book %}
+<div class="detail-section">
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="detail-cover-wrap">
+                <img src="{{ book.cover }}" alt="{{ book.title }}" class="img-fluid">
+            </div>
+        </div>
+        <div class="col-md-8 detail-info">
+            <h3>{{ book.title }}</h3>
+            <table class="table detail-table">
+                <tr>
+                    <th>저자</th>
+                    <td>{{ book.author }}</td>
+                </tr>
+                <tr>
+                    <th>출판사</th>
+                    <td>{{ book.publisher }}</td>
+                </tr>
+                <tr>
+                    <th>출간일</th>
+                    <td>{{ book.pubDate }}</td>
+                </tr>
+                <tr>
+                    <th>ISBN</th>
+                    <td>{{ book.isbn13 or book.isbn }}</td>
+                </tr>
+                <tr>
+                    <th>정가</th>
+                    <td><s class="text-muted">{{ '{:,}'.format(book.priceStandard) }}원</s></td>
+                </tr>
+                <tr>
+                    <th>판매가</th>
+                    <td><span class="price-highlight">{{ '{:,}'.format(book.priceSales) }}원</span></td>
+                </tr>
+                {% if book.categoryName %}
+                <tr>
+                    <th>카테고리</th>
+                    <td>{{ book.categoryName }}</td>
+                </tr>
+                {% endif %}
+            </table>
+
+            <div class="mt-3">
+                <a href="{{ book.link }}" target="_blank" class="btn btn-aladin me-2">
+                    <i class="bi bi-box-arrow-up-right"></i> 알라딘에서 보기
+                </a>
+                <button id="aiSummaryBtn" class="btn btn-ai me-2"
+                        data-title="{{ book.title }}" data-author="{{ book.author }}">
+                    <i class="bi bi-stars"></i> AI 요약
+                </button>
+                <button onclick="history.back()" class="btn btn-back">
+                    <i class="bi bi-arrow-left"></i> 뒤로가기
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if book.description %}
+<div class="description-section">
+    <h5><i class="bi bi-chat-quote"></i> 책 소개</h5>
+    <p>{{ book.description }}</p>
+</div>
+{% endif %}
+
+<div id="aiSummaryResult" class="ai-summary-section" style="display:none">
+    <h5><i class="bi bi-stars"></i> AI 요약</h5>
+    <div id="aiSummaryContent"></div>
+</div>
+
+<script src="{{ url_for('static', filename='js/ai_summary.js') }}"></script>
+
+<!-- 독서 기록 섹션 -->
+{% if session.get('user_id') %}
+<div class="reading-log-section">
+    <h5><i class="bi bi-pencil-square"></i> 독서 기록</h5>
+    <form method="post" action="/log/{{ book.isbn13 or book.isbn }}">
+        <input type="hidden" name="title" value="{{ book.title }}">
+        <input type="hidden" name="author" value="{{ book.author }}">
+        <input type="hidden" name="cover" value="{{ book.cover }}">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">별점</label>
+                <div class="star-rating">
+                    {% for i in range(5, 0, -1) %}
+                    <input type="radio" name="rating" value="{{ i }}" id="star{{ i }}" {{ 'checked' if log and log.rating == i }}>
+                    <label for="star{{ i }}"><i class="bi bi-star-fill"></i></label>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">읽은 날짜</label>
+                <input type="date" name="read_date" class="form-control"
+                       value="{{ log.read_date if log and log.read_date else '' }}">
+            </div>
+        </div>
+        <div class="mt-3">
+            <label class="form-label">독후감</label>
+            <textarea name="review" class="form-control" rows="4" placeholder="이 책에 대한 감상을 남겨보세요...">{{ log.review if log and log.review else '' }}</textarea>
+        </div>
+        <div class="mt-3">
+            <button type="submit" class="btn btn-aladin">
+                <i class="bi bi-check-lg"></i> {{ '수정하기' if log else '기록하기' }}
+            </button>
+            {% if log %}
+            <button type="button" class="btn btn-back ms-2" onclick="document.getElementById('deleteForm').submit()">
+                <i class="bi bi-trash"></i> 삭제
+            </button>
+            {% endif %}
+        </div>
+    </form>
+    {% if log %}
+    <form id="deleteForm" method="post" action="/log/{{ book.isbn13 or book.isbn }}/delete" style="display:none"></form>
+    {% endif %}
+</div>
+{% else %}
+<div class="reading-log-section text-center py-4">
+    <p class="text-muted mb-2">독서 기록을 남기려면 로그인하세요</p>
+    <a href="/login" class="btn btn-aladin btn-sm"><i class="bi bi-box-arrow-in-right"></i> 로그인</a>
+</div>
+{% endif %}
+
+{% else %}
+<div class="alert alert-warning">도서 정보를 찾을 수 없습니다.</div>
+<a href="/" class="btn btn-aladin">메인으로</a>
+{% endif %}
+{% endblock %}

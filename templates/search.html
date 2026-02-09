@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}검색: {{ query }} - 알라딘 도서{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    {% if query %}
+    <h2>'{{ query }}' 검색 결과</h2>
+    <span class="badge ms-2">{{ total }}건</span>
+    {% else %}
+    <h2>도서 검색</h2>
+    {% endif %}
+</div>
+
+{% if books %}
+<div class="row">
+    {% for book in books %}
+    <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+        <div class="card book-card h-100">
+            <a href="/detail/{{ book.isbn13 or book.isbn }}">
+                <div class="book-cover-wrap">
+                    <img src="{{ book.cover }}" alt="{{ book.title }}">
+                </div>
+            </a>
+            <div class="card-body d-flex flex-column">
+                <h6 class="card-title">
+                    <a href="/detail/{{ book.isbn13 or book.isbn }}">
+                        {{ book.title | truncate(40) }}
+                    </a>
+                </h6>
+                <p class="book-meta">{{ book.author | truncate(30) }}</p>
+                <p class="book-meta">{{ book.publisher }}</p>
+                <p class="book-price mt-auto">{{ '{:,}'.format(book.priceSales) }}원</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<nav>
+    <ul class="pagination justify-content-center">
+        {% if page > 1 %}
+        <li class="page-item">
+            <a class="page-link" href="/search?q={{ query }}&page={{ page - 1 }}">이전</a>
+        </li>
+        {% endif %}
+        <li class="page-item active"><span class="page-link">{{ page }}</span></li>
+        {% if books | length == 20 %}
+        <li class="page-item">
+            <a class="page-link" href="/search?q={{ query }}&page={{ page + 1 }}">다음</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% elif query %}
+<div class="alert alert-info">'{{ query }}'에 대한 검색 결과가 없습니다.</div>
+{% else %}
+<div class="alert alert-secondary">검색어를 입력해주세요.</div>
+{% endif %}
+{% endblock %}

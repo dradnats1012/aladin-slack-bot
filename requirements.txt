@@ -1,0 +1,7 @@
+flask
+requests
+python-dotenv
+pymysql
+openai
+slack-sdk
+APScheduler

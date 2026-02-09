@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}베스트셀러 - 알라딘 도서{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>베스트셀러</h2>
+</div>
+
+{% if books %}
+<div class="row">
+    {% for book in books %}
+    <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+        <div class="card book-card h-100">
+            <a href="/detail/{{ book.isbn13 or book.isbn }}">
+                <div class="book-cover-wrap">
+                    <img src="{{ book.cover }}" alt="{{ book.title }}">
+                </div>
+            </a>
+            <div class="card-body d-flex flex-column">
+                <h6 class="card-title">
+                    <a href="/detail/{{ book.isbn13 or book.isbn }}">
+                        {{ book.title | truncate(40) }}
+                    </a>
+                </h6>
+                <p class="book-meta">{{ book.author | truncate(30) }}</p>
+                <p class="book-meta">{{ book.publisher }}</p>
+                <p class="book-price mt-auto">{{ '{:,}'.format(book.priceSales) }}원</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-warning">데이터를 불러올 수 없습니다. TTBKey를 확인해주세요.</div>
+{% endif %}
+{% endblock %}
