@@ -1,4 +1,5 @@
 import os
+import re
 import random
 import threading
 import traceback
@@ -225,6 +226,14 @@ def _get_or_create_summary(title, author):
     return summary
 
 
+def _to_slack_mrkdwn(text):
+    """마크다운을 Slack mrkdwn 포맷으로 변환"""
+    text = re.sub(r'\*\*(.+?)\*\*', r'*\1*', text)
+    text = re.sub(r'__(.+?)__', r'_\1_', text)
+    text = re.sub(r'#{1,6}\s*(.+)', r'*\1*', text)
+    return text
+
+
 def _build_blocks(title, author, cover, link, summary):
     blocks = [
         {
@@ -256,7 +265,7 @@ def _build_blocks(title, author, cover, link, summary):
         "type": "section",
         "text": {
             "type": "mrkdwn",
-            "text": f"*AI 요약*\n{summary}",
+            "text": f"*AI 요약*\n{_to_slack_mrkdwn(summary)}",
         },
     })
     blocks.append({"type": "divider"})
