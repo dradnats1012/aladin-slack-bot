@@ -43,7 +43,7 @@ flask/
 └── static/                 # CSS, JS
 ```
 
-## 설치 및 실행
+
 
 ### 1. 의존성 설치
 
@@ -53,9 +53,32 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 4. 서버 실행
+### 2. 서버 실행
 
 ```bash
-python app.py
+nohup python app.py &
 ```
 
+
+
+# 실행 화면
+
+## 메인 페이지
+<img width="1470" height="879" alt="image" src="https://github.com/user-attachments/assets/c75862bf-63a1-4ed8-b284-220c5998475c" />
+
+## 도서 상세 페이지
+<img width="1470" height="878" alt="image" src="https://github.com/user-attachments/assets/a5d643fa-a8cc-4f04-ab27-b88b68ccdad3" />
+
+## 마이 페이지
+
+<img width="1470" height="878" alt="image" src="https://github.com/user-attachments/assets/64480f31-7377-471d-b461-3cabdc14a9c3" />
+
+## 슬랙 책 추천
+<img width="695" height="509" alt="image" src="https://github.com/user-attachments/assets/ba8e5152-1b6a-4690-a206-be311539106c" />
+
+## 슬랙 추천 기록
+<img width="529" height="204" alt="image" src="https://github.com/user-attachments/assets/3a487a4e-b3df-4623-b6ee-a59a0251a447" />
+
+# 구조도
+
+<img width="939" height="458" alt="image" src="https://github.com/user-attachments/assets/039050c3-6116-4336-9d45-0bb7519e4c6b" />
